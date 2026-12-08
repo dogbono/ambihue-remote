@@ -15,16 +15,19 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
-import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 
 class MainActivity : Activity() {
 
     private lateinit var webView: WebView
     private lateinit var errorLayout: LinearLayout
-    private lateinit var tokenPanel: LinearLayout
+    private lateinit var scanPanel: LinearLayout
     private val baseUrl = "http://192.168.86.28:8099/"
     private var hasError = false
 
@@ -71,7 +74,7 @@ class MainActivity : Activity() {
                     if (request?.isForMainFrame == true) {
                         hasError = true
                         webView.visibility = View.GONE
-                        tokenPanel.visibility = View.GONE
+                        scanPanel.visibility = View.GONE
                         errorLayout.visibility = View.VISIBLE
                     }
                 }
@@ -117,69 +120,90 @@ class MainActivity : Activity() {
             addView(retryBtn)
         }
 
-        tokenPanel = LinearLayout(this).apply {
+        scanPanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor("#1C1C1E"))
-            setPadding(40, 32, 40, 40)
+            setPadding(48, 36, 48, 48)
             visibility = View.GONE
 
-            val info = TextView(this@MainActivity).apply {
-                text = "Namier na QR kód na TV cez Google Lens, ťukni na Kopírovať a vlož odkaz sem:"
+            val scanBtn = Button(this@MainActivity).apply {
+                text = "Skenovať QR kód z TV"
                 setTextColor(Color.WHITE)
-                textSize = 14f
-                setPadding(0, 0, 0, 20)
-            }
-
-            val input = EditText(this@MainActivity).apply {
-                hint = "Vlož skopírovaný odkaz alebo token"
-                setHintTextColor(Color.parseColor("#8E8E93"))
-                setTextColor(Color.WHITE)
-                setBackgroundColor(Color.parseColor("#2C2C2E"))
-                setPadding(28, 24, 28, 24)
-                isSingleLine = true
-            }
-
-            val saveBtn = Button(this@MainActivity).apply {
-                text = "Pripojiť TV"
-                setTextColor(Color.WHITE)
+                textSize = 17f
                 setBackgroundColor(Color.parseColor("#0A84FF"))
-                setOnClickListener {
-                    val raw = input.text.toString().trim()
-                    if (raw.isNotEmpty()) {
-                        val token = if (raw.contains("t=")) {
-                            Uri.parse(raw).getQueryParameter("t")
-                                ?: raw.substringAfter("t=").substringBefore("&")
-                        } else {
-                            raw
-                        }
-                        tokenPanel.visibility = View.GONE
-                        webView.loadUrl("${baseUrl}?t=$token")
-                    }
-                }
+                setPadding(32, 32, 32, 32)
+                setOnClickListener { startQrScanner() }
             }
 
-            val btnParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = 20 }
-
-            addView(info)
-            addView(input)
-            addView(saveBtn, btnParams)
+            addView(
+                scanBtn,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+            )
         }
 
-        root.addView(webView, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
-        root.addView(errorLayout, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
-        root.addView(tokenPanel, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
+        root.addView(
+            webView,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        )
+        root.addView(
+            errorLayout,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        )
+        root.addView(
+            scanPanel,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM
+            )
+        )
 
         setContentView(root)
         webView.loadUrl(baseUrl)
     }
 
+    private fun startQrScanner() {
+        val options = GmsBarcodeScannerOptions.Builder()
+            .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+            .build()
+        val scanner = GmsBarcodeScanning.getClient(this, options)
+
+        scanner.startScan()
+            .addOnSuccessListener { barcode ->
+                val raw = barcode.rawValue?.trim().orEmpty()
+                if (raw.isNotEmpty()) {
+                    val token = if (raw.contains("t=")) {
+                        Uri.parse(raw).getQueryParameter("t")
+                            ?: raw.substringAfter("t=").substringBefore("&")
+                    } else {
+                        raw
+                    }
+                    scanPanel.visibility = View.GONE
+                    webView.loadUrl("${baseUrl}?t=$token")
+                }
+            }
+            .addOnFailureListener { e ->
+                Toast.makeText(
+                    this,
+                    "Chyba skenera: ${e.localizedMessage}",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+    }
+
     private fun checkTokenStatus() {
         webView.evaluateJavascript("document.body.innerText") { text ->
             val needsQr = text != null && text.contains("scan the QR code", ignoreCase = true)
-            tokenPanel.visibility = if (needsQr) View.VISIBLE else View.GONE
+            scanPanel.visibility = if (needsQr) View.VISIBLE else View.GONE
         }
     }
 
