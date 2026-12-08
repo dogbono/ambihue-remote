@@ -2,10 +2,8 @@ package sk.ambihue.remote
 
 import android.annotation.SuppressLint
 import android.app.Activity
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -17,19 +15,17 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 
 class MainActivity : Activity() {
 
     private lateinit var webView: WebView
     private lateinit var errorLayout: LinearLayout
-    private lateinit var debugPanel: LinearLayout
-    private lateinit var debugText: TextView
-    private val targetUrl = "http://192.168.86.28:8099/"
+    private lateinit var tokenPanel: LinearLayout
+    private val baseUrl = "http://192.168.86.28:8099/"
     private var hasError = false
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -63,7 +59,7 @@ class MainActivity : Activity() {
                     if (!hasError) {
                         errorLayout.visibility = View.GONE
                         webView.visibility = View.VISIBLE
-                        checkPageContent()
+                        checkTokenStatus()
                     }
                 }
 
@@ -75,7 +71,7 @@ class MainActivity : Activity() {
                     if (request?.isForMainFrame == true) {
                         hasError = true
                         webView.visibility = View.GONE
-                        debugPanel.visibility = View.GONE
+                        tokenPanel.visibility = View.GONE
                         errorLayout.visibility = View.VISIBLE
                     }
                 }
@@ -112,7 +108,7 @@ class MainActivity : Activity() {
                     hasError = false
                     errorLayout.visibility = View.GONE
                     webView.visibility = View.VISIBLE
-                    webView.loadUrl(targetUrl)
+                    webView.loadUrl(baseUrl)
                 }
             }
 
@@ -121,88 +117,69 @@ class MainActivity : Activity() {
             addView(retryBtn)
         }
 
-        debugPanel = LinearLayout(this).apply {
+        tokenPanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor("#1C1C1E"))
-            setPadding(32, 24, 32, 32)
+            setPadding(40, 32, 40, 40)
             visibility = View.GONE
 
-            val label = TextView(this@MainActivity).apply {
-                text = "Diagnostika stránky (skopíruj a pošli, ak sa ovládanie nenačítalo):"
-                setTextColor(Color.parseColor("#FF9F0A"))
-                textSize = 13f
-                setPadding(0, 0, 0, 12)
+            val info = TextView(this@MainActivity).apply {
+                text = "Namier na QR kód na TV cez Google Lens, ťukni na Kopírovať a vlož odkaz sem:"
+                setTextColor(Color.WHITE)
+                textSize = 14f
+                setPadding(0, 0, 0, 20)
             }
 
-            val scroll = ScrollView(this@MainActivity).apply {
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    360
-                )
+            val input = EditText(this@MainActivity).apply {
+                hint = "Vlož skopírovaný odkaz alebo token"
+                setHintTextColor(Color.parseColor("#8E8E93"))
+                setTextColor(Color.WHITE)
+                setBackgroundColor(Color.parseColor("#2C2C2E"))
+                setPadding(28, 24, 28, 24)
+                isSingleLine = true
             }
 
-            debugText = TextView(this@MainActivity).apply {
-                setTextColor(Color.parseColor("#E5E5EA"))
-                textSize = 11f
-            }
-            scroll.addView(debugText)
-
-            val copyBtn = Button(this@MainActivity).apply {
-                text = "Kopírovať kód stránky"
+            val saveBtn = Button(this@MainActivity).apply {
+                text = "Pripojiť TV"
                 setTextColor(Color.WHITE)
                 setBackgroundColor(Color.parseColor("#0A84FF"))
                 setOnClickListener {
-                    val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    clipboard.setPrimaryClip(ClipData.newPlainText("HTML", debugText.text))
-                    Toast.makeText(this@MainActivity, "Skopírované", Toast.LENGTH_SHORT).show()
+                    val raw = input.text.toString().trim()
+                    if (raw.isNotEmpty()) {
+                        val token = if (raw.contains("t=")) {
+                            Uri.parse(raw).getQueryParameter("t")
+                                ?: raw.substringAfter("t=").substringBefore("&")
+                        } else {
+                            raw
+                        }
+                        tokenPanel.visibility = View.GONE
+                        webView.loadUrl("${baseUrl}?t=$token")
+                    }
                 }
             }
 
-            addView(label)
-            addView(scroll)
-            addView(copyBtn)
+            val btnParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = 20 }
+
+            addView(info)
+            addView(input)
+            addView(saveBtn, btnParams)
         }
 
-        root.addView(
-            webView,
-            FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-            )
-        )
-        root.addView(
-            errorLayout,
-            FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-            )
-        )
-        root.addView(
-            debugPanel,
-            FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.WRAP_CONTENT,
-                Gravity.BOTTOM
-            )
-        )
+        root.addView(webView, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        root.addView(errorLayout, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        root.addView(tokenPanel, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
 
         setContentView(root)
-        webView.loadUrl(targetUrl)
+        webView.loadUrl(baseUrl)
     }
 
-    private fun checkPageContent() {
-        webView.evaluateJavascript("document.documentElement.outerHTML") { rawHtml ->
-            if (rawHtml != null && rawHtml.contains("scan the QR code", ignoreCase = true)) {
-                val unescaped = rawHtml
-                    .removeSurrounding("\"")
-                    .replace("\\u003C", "<")
-                    .replace("\\n", "\n")
-                    .replace("\\\"", "\"")
-                debugText.text = unescaped
-                debugPanel.visibility = View.VISIBLE
-            } else {
-                debugPanel.visibility = View.GONE
-            }
+    private fun checkTokenStatus() {
+        webView.evaluateJavascript("document.body.innerText") { text ->
+            val needsQr = text != null && text.contains("scan the QR code", ignoreCase = true)
+            tokenPanel.visibility = if (needsQr) View.VISIBLE else View.GONE
         }
     }
 
@@ -210,7 +187,7 @@ class MainActivity : Activity() {
         super.onResume()
         if (hasError) {
             hasError = false
-            webView.loadUrl(targetUrl)
+            webView.loadUrl(baseUrl)
         }
     }
 
