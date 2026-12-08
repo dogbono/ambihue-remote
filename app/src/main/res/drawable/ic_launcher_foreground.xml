@@ -6,54 +6,54 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Jemná žiara pod hlavným prstencom -->
+    <!-- Neónová žiara pod prstencami -->
     <path
-        android:pathData="M54,23 A31,31 0 1,1 54,85 A31,31 0 1,1 54,23 Z"
-        android:strokeWidth="8"
-        android:strokeAlpha="0.25">
+        android:pathData="M54,24.5 A29.5,29.5 0 1,1 54,83.5 A29.5,29.5 0 1,1 54,24.5 Z"
+        android:strokeWidth="8.5"
+        android:strokeAlpha="0.32">
         <aapt:attr name="android:strokeColor">
             <gradient
-                android:startX="22"
-                android:startY="26"
-                android:endX="86"
-                android:endY="82"
+                android:startX="24"
+                android:startY="28"
+                android:endX="84"
+                android:endY="80"
                 android:type="linear">
-                <item android:offset="0.0" android:color="#A838FF"/>
+                <item android:offset="0.0" android:color="#B5179E"/>
                 <item android:offset="0.48" android:color="#3A86FF"/>
                 <item android:offset="1.0" android:color="#10E89E"/>
             </gradient>
         </aapt:attr>
     </path>
 
-    <!-- Vonkajší tenký obrysový prstenec prispôsobený pre zónu ikony -->
+    <!-- Vonkajší jemný prstenec presne pri okraji kruhovej ikony -->
     <path
-        android:pathData="M54,18.5 A35.5,35.5 0 1,1 54,89.5 A35.5,35.5 0 1,1 54,18.5 Z"
-        android:strokeWidth="1.6"
-        android:strokeAlpha="0.65">
-        <aapt:attr name="android:strokeColor">
-            <gradient
-                android:startX="20"
-                android:startY="24"
-                android:endX="88"
-                android:endY="84"
-                android:type="linear">
-                <item android:offset="0.0" android:color="#B5179E"/>
-                <item android:offset="0.45" android:color="#4361EE"/>
-                <item android:offset="1.0" android:color="#00F5D4"/>
-            </gradient>
-        </aapt:attr>
-    </path>
-
-    <!-- Hlavný neónový prstenec -->
-    <path
-        android:pathData="M54,23 A31,31 0 1,1 54,85 A31,31 0 1,1 54,23 Z"
-        android:strokeWidth="4.8">
+        android:pathData="M54,21.5 A32.5,32.5 0 1,1 54,86.5 A32.5,32.5 0 1,1 54,21.5 Z"
+        android:strokeWidth="1.5"
+        android:strokeAlpha="0.72">
         <aapt:attr name="android:strokeColor">
             <gradient
                 android:startX="22"
                 android:startY="26"
                 android:endX="86"
                 android:endY="82"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#C77DFF"/>
+                <item android:offset="0.48" android:color="#4CC9F0"/>
+                <item android:offset="1.0" android:color="#64DFDF"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Hlavný neónový prstenec -->
+    <path
+        android:pathData="M54,25 A29,29 0 1,1 54,83 A29,29 0 1,1 54,25 Z"
+        android:strokeWidth="4.2">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:startX="25"
+                android:startY="28"
+                android:endX="83"
+                android:endY="80"
                 android:type="linear">
                 <item android:offset="0.0" android:color="#A838FF"/>
                 <item android:offset="0.48" android:color="#3A86FF"/>
@@ -64,38 +64,45 @@
 
     <!-- Vnútorný tmavý kruh -->
     <path
-        android:pathData="M54,27 A27,27 0 1,1 54,81 A27,27 0 1,1 54,27 Z"
-        android:fillColor="#0E1522"/>
+        android:pathData="M54,28.5 A25.5,25.5 0 1,1 54,79.5 A25.5,25.5 0 1,1 54,28.5 Z"
+        android:fillColor="#0E1624"/>
+
+    <!-- Vnútorný jemný obrysový prstenec -->
+    <path
+        android:pathData="M54,29.5 A24.5,24.5 0 1,1 54,78.5 A24.5,24.5 0 1,1 54,29.5 Z"
+        android:strokeWidth="1.0"
+        android:strokeAlpha="0.35"
+        android:strokeColor="#64DFDF"/>
 
     <!-- Horný pravý oblúk -->
     <path
-        android:pathData="M43.04,43.04 A15.5,15.5 0 1,1 68.05,60.52"
-        android:strokeWidth="6"
+        android:pathData="M43.9,43.9 A14.3,14.3 0 1,1 67.0,60.0"
+        android:strokeWidth="5.4"
         android:strokeLineCap="round">
         <aapt:attr name="android:strokeColor">
             <gradient
-                android:startX="41"
-                android:startY="40"
-                android:endX="70"
-                android:endY="64"
+                android:startX="42"
+                android:startY="41"
+                android:endX="69"
+                android:endY="63"
                 android:type="linear">
                 <item android:offset="0.0" android:color="#FFFFFF"/>
-                <item android:offset="1.0" android:color="#A8F0EA"/>
+                <item android:offset="1.0" android:color="#B8F2E6"/>
             </gradient>
         </aapt:attr>
     </path>
 
     <!-- Dolný ľavý oblúk -->
     <path
-        android:pathData="M62.89,66.67 A15.5,15.5 0 1,1 39.95,47.48"
-        android:strokeWidth="6"
+        android:pathData="M62.2,65.7 A14.3,14.3 0 1,1 41.0,48.0"
+        android:strokeWidth="5.4"
         android:strokeLineCap="round">
         <aapt:attr name="android:strokeColor">
             <gradient
-                android:startX="39"
+                android:startX="40"
                 android:startY="46"
-                android:endX="65"
-                android:endY="68"
+                android:endX="64"
+                android:endY="67"
                 android:type="linear">
                 <item android:offset="0.0" android:color="#F4F8FF"/>
                 <item android:offset="1.0" android:color="#9EECE6"/>
@@ -104,16 +111,16 @@
     </path>
 
     <!-- Stredový bod -->
-    <path android:pathData="M54,47.5 A6.5,6.5 0 1,1 54,60.5 A6.5,6.5 0 1,1 54,47.5 Z">
+    <path android:pathData="M54,48 A6,6 0 1,1 54,60 A6,6 0 1,1 54,48 Z">
         <aapt:attr name="android:fillColor">
             <gradient
-                android:startX="47"
-                android:startY="47"
-                android:endX="61"
-                android:endY="61"
+                android:startX="48"
+                android:startY="48"
+                android:endX="60"
+                android:endY="60"
                 android:type="linear">
                 <item android:offset="0.0" android:color="#FFFFFF"/>
-                <item android:offset="1.0" android:color="#B2F2EC"/>
+                <item android:offset="1.0" android:color="#B8F2E6"/>
             </gradient>
         </aapt:attr>
     </path>
